@@ -1,0 +1,848 @@
+{
+  "engine": "fanuc-pmc-engineer",
+  "engine_version": "0.3.2",
+  "schema": 1,
+  "tools": [
+    {
+      "description": "Report the FANUC PMC ENGINEER engine status: version, Python, engine home, detected LADDER-III installation, safety settings, registered projects, and which catalog tools are implemented. Call it first when a FANUC tool fails.",
+      "name": "engine_health",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "stage": 2,
+      "status": "ready",
+      "timeout_ms": 30000
+    },
+    {
+      "description": "Open a FANUC PMC artefact and report its identity: kind, size, SHA-256 baseline, declared PMC type, machine title fields, section layout, network/subprogram/symbol counts, and the detected LADDER-III installation. Read-only; it registers the project profile so later calls can compare the project against the recorded baseline.",
+      "name": "project_info",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "stage": 4,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Determine the PMC type and the machine identification fields declared by the project header. It never guesses: when the artefact does not declare the controller it returns NEED_USER_INPUT with the exact question to ask the engineer.",
+      "name": "detect_controller",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "stage": 4,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Set the operating mode of a registered project: ANALYSIS (read-only), ADD_FUNCTION (append-only edits), or APPROVED_MODIFICATION (only the changes the engineer approved). Writing modes require an explicit reason; the mode and reason are journaled.",
+      "name": "fanuc_set_mode",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "description": "Target mode.",
+            "enum": [
+              "ANALYSIS",
+              "ADD_FUNCTION",
+              "APPROVED_MODIFICATION"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the project is leaving ANALYSIS. Required for the two writing modes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "stage": 7,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "List the ladder subprograms (P-numbers) with their names, comments, and network ranges. The ladder IR preserves every instruction, including unknown vendor instructions.",
+      "name": "list_programs",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Page size, 1-500.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Zero-based index of the first subprogram.",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "stage": 5,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "List ladder networks with their subprogram, first instruction mnemonic, coil address, and comment. Bounded output; use get_network for the full instruction list.",
+      "name": "list_networks",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Page size, 1-500.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Zero-based index of the first network.",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          },
+          "program": {
+            "description": "Limit to one subprogram: 'P2500', '2500', or a subprogram name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "stage": 5,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Return one network exactly as LADDER-III represents it: every instruction line, operands, symbols, comments, and special instructions kept verbatim (including instructions the parser does not interpret).",
+      "name": "get_network",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "network": {
+            "description": "Network number as shown by LADDER-III: 'N01917', '1917', or 1917.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          },
+          "program": {
+            "description": "Disambiguate by subprogram when network numbers restart inside a subprogram.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "network"
+        ],
+        "type": "object"
+      },
+      "stage": 5,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Find every occurrence of a PMC address (bit or byte, e.g. R5310.4, X19.5, Y16.0, K71.0) across the ladder, with subprogram, network, instruction, and symbol/comment. Supports exact and prefix matching.",
+      "name": "search_address",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "PMC address, e.g. 'R5310.4' or 'R5310'.",
+            "type": "string"
+          },
+          "include_comments": {
+            "description": "Also match the address inside comments and symbols.",
+            "type": "boolean"
+          },
+          "match": {
+            "description": "exact: same address; prefix: the byte and all its bits.",
+            "enum": [
+              "exact",
+              "prefix"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "address"
+        ],
+        "type": "object"
+      },
+      "stage": 5,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Find every coil, SET/RESET, timer/counter output, or data write that drives an address, with the enabling condition count. This is the first check before reusing an address.",
+      "name": "find_coil_references",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "PMC address driven by the coil, e.g. 'Y16.0'.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "address"
+        ],
+        "type": "object"
+      },
+      "stage": 5,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Trace a signal through the ladder: upstream (what drives it) or downstream (what it enables), following contacts, coils, and SET/RESET pairs up to a depth limit. Reports cycles and unresolved vendor instructions instead of guessing.",
+      "name": "trace_signal",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "PMC address to trace.",
+            "type": "string"
+          },
+          "depth": {
+            "description": "Maximum graph depth, 1-12.",
+            "type": "integer"
+          },
+          "direction": {
+            "description": "Trace direction.",
+            "enum": [
+              "upstream",
+              "downstream",
+              "both"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "address"
+        ],
+        "type": "object"
+      },
+      "stage": 5,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Build the network-level dependency graph of the project (or of one address) from coils, contacts and SET/RESET: every read address of a network contributes to every written address of that network. Returns nodes, edges, readers, writers, external inputs, and addresses written from more than one network.",
+      "name": "analyze_dependencies",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "Focus address; omit for the whole-project summary.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum edges returned, 1-5000.",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "stage": 5,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Propose candidate free addresses of a given kind and report the evidence class for each: physically free (only for points recorded in the verified I/O registry), logically unused, reserved, or unconfirmed. Also reports X/Y addresses used in the ladder but absent from the verified I/O map (`used_unconfirmed`).",
+      "name": "find_free_addresses",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "How many candidates to return, 1-200.",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "Address kind.",
+            "enum": [
+              "X",
+              "Y",
+              "R",
+              "K",
+              "T",
+              "C",
+              "D",
+              "F",
+              "G",
+              "E",
+              "A",
+              "TMB",
+              "DIFU"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          },
+          "purpose": {
+            "description": "What the address will be used for; stored in the change plan.",
+            "type": "string"
+          },
+          "start": {
+            "description": "First address to inspect, e.g. 'X19.0'.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "stage": 7,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Analyze M-function handling: DECB format parameters are interpreted as format specifications (0001/0002/0004 and 0nnX), producing explicit decoded ranges and dead zones per path; reports declared and used M codes, FIN logic, and conflicts. With find_free it proposes only codes inside a decoded range whose bit is unused.",
+      "name": "analyze_m_codes",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "How many free candidates to return, 1-200.",
+            "type": "integer"
+          },
+          "find_free": {
+            "description": "Propose free M codes instead of listing declared ones.",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Maximum declared M codes in the summary, 1-500.",
+            "type": "integer"
+          },
+          "m_code": {
+            "description": "Inspect one M code, e.g. 750.",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "stage": 7,
+      "status": "ready",
+      "timeout_ms": 180000
+    },
+    {
+      "description": "Read-only PMC ladder password status for a .000 image. Uses only registered, verified type layouts; reports each slot as not_set, decoded, set_unreadable, protected_basis_mismatch or unknown_layout. Registered: 0i Mate-D PMC/L, 0i-D PMC, 0i-D PMC/L. Decoding requires a calibrated basis JSON (see docs/PASSWORD_BASIS.md: base = block for '00000000', 56 char-major vectors) and never guesses a password. If no layout is registered, reports that honestly and does not invent offsets.",
+      "name": "password_status",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_path": {
+            "description": "Optional calibrated basis JSON (16-byte base + 56 vectors).",
+            "type": "string"
+          },
+          "layout": {
+            "description": "Registered layout name (alternative to pmc_type).",
+            "type": "string"
+          },
+          "layout_file": {
+            "description": "Optional JSON with additional verified layouts.",
+            "type": "string"
+          },
+          "path": {
+            "description": "PMC memory image (.000..004).",
+            "type": "string"
+          },
+          "pmc_type": {
+            "description": "PMC type whose registered layout should be used, e.g. '0i Mate-D PMC/L'.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "stage": 8,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Set, change or remove the ladder password through the documented LADDER-III `Compile /password=...` command and export a NEW image. Builds a fresh project from the baseline (Import /MemData + DeCompile), checks it is non-empty, applies the supplied mnemonic as a partial merge plus its %@2 symbols, and compiles/exports in one session so the baseline memory size is preserved. A protected baseline is opened with the password read by password_status or supplied as baseline_password. Rejects an image whose size differs from the baseline unless allow_size_mismatch is set. Requires `confirm: true`; removal is verified by a DeCompile without a password.",
+      "name": "password_update",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "Protection action.",
+            "enum": [
+              "set",
+              "remove"
+            ],
+            "type": "string"
+          },
+          "allow_size_mismatch": {
+            "description": "Keep an output image whose size differs from the baseline (diagnostics only; default false).",
+            "type": "boolean"
+          },
+          "baseline": {
+            "description": "Station .000 image that defines the working project.",
+            "type": "string"
+          },
+          "baseline_password": {
+            "description": "Password of the baseline image when it is protected and password_status cannot read it.",
+            "type": "string"
+          },
+          "confirm": {
+            "description": "Must be true: the engineer explicitly approved changing protection.",
+            "type": "boolean"
+          },
+          "output_path": {
+            "description": "New .000 image to write; must be outside the baseline folder.",
+            "type": "string"
+          },
+          "password": {
+            "description": "New view+edit password (1..8 printable characters).",
+            "type": "string"
+          },
+          "path": {
+            "description": "Mnemonic export used for analysis (absolute path).",
+            "type": "string"
+          },
+          "pmc_type": {
+            "description": "PMC type for the working project (defaults to the mnemonic %@0 field 4).",
+            "type": "string"
+          },
+          "verify": {
+            "description": "Verify removal by decompiling the result without a password (default true).",
+            "type": "boolean"
+          },
+          "view_password": {
+            "description": "View-only password (1..8 printable characters).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "baseline",
+          "action",
+          "output_path",
+          "confirm"
+        ],
+        "type": "object"
+      },
+      "stage": 8,
+      "status": "ready",
+      "timeout_ms": 600000
+    },
+    {
+      "description": "Remove the password from a COPY of a PMC image by writing the verified empty-slot area (two 32-byte slots plus the registered tail) for a registered layout, or copying the full 68-byte area from a no-password donor of the same type. Requires `confirm: true`; never modifies the source and refuses writes inside the source folder. Unknown types are refused instead of guessing offsets.",
+      "name": "password_unlock",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "description": "Must be true: the engineer explicitly approved removal.",
+            "type": "boolean"
+          },
+          "donor": {
+            "description": "Optional no-password image of the same type to copy slots from.",
+            "type": "string"
+          },
+          "layout": {
+            "description": "Registered layout name (alternative to pmc_type).",
+            "type": "string"
+          },
+          "layout_file": {
+            "description": "Optional JSON with additional verified layouts.",
+            "type": "string"
+          },
+          "output_path": {
+            "description": "New image file outside the source folder.",
+            "type": "string"
+          },
+          "overwrite": {
+            "description": "Allow replacing an existing output file (default false).",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "Protected PMC memory image (.000..004).",
+            "type": "string"
+          },
+          "pmc_type": {
+            "description": "PMC type used for layout selection and optional DeCompile verification.",
+            "type": "string"
+          },
+          "verify": {
+            "description": "Verify the patched copy by DeCompile without password (default true).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "output_path",
+          "confirm"
+        ],
+        "type": "object"
+      },
+      "stage": 8,
+      "status": "ready",
+      "timeout_ms": 600000
+    },
+    {
+      "description": "Persist an engineering fact that a text export cannot prove: a confirmed physical I/O point, an M code observed on the machine, or a measured timing. Preflight consumes these facts instead of blanket overrides. `evidence` must say how it was confirmed.",
+      "name": "record_verification",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "description": "io_point: {address, evidence}; m_code: {m_code, path, address}; timing: {timer, value_ms, reason}.",
+            "type": "object"
+          },
+          "evidence": {
+            "description": "How the fact was confirmed (PMC screen, observed bit, measurement).",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Fact kind.",
+            "enum": [
+              "io_point",
+              "m_code",
+              "timing"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "Mnemonic export / project artefact used for analysis (absolute path).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "kind",
+          "data",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "stage": 7,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Run the preflight checklist on a change design before planning: DECB range coverage of M codes (dead zones block), decoded-bit availability, FIN presence for every path, physical I/O confirmation (verified facts registry), keep-relay symbol occupancy, existing coil conflicts, alarm/message classification, start-vs-motion gating, safety-signal usage, timing records, M-code verification, FIN branch content and anchor ambiguity. Returns blocking errors and warnings; changes nothing.",
+      "name": "preflight_change",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "design": {
+            "additionalProperties": true,
+            "description": "Structured change design (same keys as propose_change).",
+            "type": "object"
+          },
+          "path": {
+            "description": "Mnemonic export used for analysis (absolute path).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "design"
+        ],
+        "type": "object"
+      },
+      "stage": 7,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Run the preflight checklist and render a change design into an engine plan: resolves anchors by instruction, network label, coil or content (never by line number), builds the mnemonic patch and symbol CSV, and returns plan_id, diff, checks, and approval instructions. Preflight blocks out-of-range M codes, unconfirmed I/O, occupied keep relays, coil conflicts, missing FIN, alarms used as messages and cycle-gated motion. Design keys: request; allow_unconfirmed_io; allow_existing_outputs; allow_existing_k; allow_alarm_outputs; allow_reuse_m; allow_unverified_m; fin_signal; timings; m_codes; add_subprogram {number,name,comment,networks:[{instructions:[{mnemonic,operand,symbol,comment,sub_code,sub_name,extra:[{value,symbol,comment}]}]}]}; append_networks [{subprogram,after_network,networks}]; insert_instructions [{network,after:{mnemonic,operand,symbol},instructions}]; symbols [{address,symbol,comment,allow_existing}].",
+      "name": "propose_change",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Absolute path to the station .000 memory image the working copy is built from.",
+            "type": "string"
+          },
+          "design": {
+            "additionalProperties": true,
+            "description": "Structured change design (see the tool description for its keys).",
+            "type": "object"
+          },
+          "path": {
+            "description": "Mnemonic export used for analysis (absolute path).",
+            "type": "string"
+          },
+          "pmc_type": {
+            "description": "Override the PMC type; defaults to the type declared in the mnemonic.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "baseline",
+          "design"
+        ],
+        "type": "object"
+      },
+      "stage": 7,
+      "status": "ready",
+      "timeout_ms": 600000
+    },
+    {
+      "description": "Apply an approved change plan to a working copy: verify the approval token, back up, merge with /sysmerge=2 comments, compile, export, decompile the new image, compare subprograms, headers, messages, I/O modules and the symbol table (no losses), and check one coil per new output. On any error the working copy is rolled back; the station file is never written.",
+      "name": "apply_change",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_token": {
+            "description": "Token produced by the engineer's out-of-band approval.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Mnemonic export used for analysis (absolute path).",
+            "type": "string"
+          },
+          "plan_id": {
+            "description": "Plan id returned by propose_change.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "plan_id",
+          "approval_token"
+        ],
+        "type": "object"
+      },
+      "stage": 8,
+      "status": "ready",
+      "timeout_ms": 300000
+    },
+    {
+      "description": "Static validation of a project or working copy: structural integrity, duplicate coils, address conflicts, unknown instructions in touched areas, M-code/FIN consistency, and Minimal Change Mode violations (modified existing networks without approval).",
+      "name": "validate_project",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Station .000 image; required when target=working_copy.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          },
+          "target": {
+            "description": "Project state to validate.",
+            "enum": [
+              "baseline",
+              "working_copy"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "stage": 9,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Compile the working copy with the installed LADDER-III batch mode and parse ERRORLOG.TXT into structured errors and warnings tied to subprograms and networks. A real vendor compilation only - the engine never simulates one.",
+      "name": "compile_project",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Absolute path to the station .000 image that defines the working copy.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Mnemonic export used for analysis (absolute path).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "baseline"
+        ],
+        "type": "object"
+      },
+      "stage": 9,
+      "status": "ready",
+      "timeout_ms": 300000
+    },
+    {
+      "description": "Compare two mnemonic exports or a baseline and a new image at subprogram level (network numbers float between builds, so comparison ignores N-numbers and reports content diffs, added/removed subprograms, and symbol-table changes).",
+      "name": "compare_projects",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "path_a": {
+            "description": "Baseline artefact path.",
+            "type": "string"
+          },
+          "path_b": {
+            "description": "Compared artefact path.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path_a",
+          "path_b"
+        ],
+        "type": "object"
+      },
+      "stage": 9,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Write an engineering report (Markdown or JSON) for the project: technical passport, address map, dependencies, M codes, change history, validation and compilation results. Secret values are never written to reports.",
+      "name": "export_report",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "description": "Output format.",
+            "enum": [
+              "markdown",
+              "json"
+            ],
+            "type": "string"
+          },
+          "out_path": {
+            "description": "Optional output file; defaults to the engine project directory.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          },
+          "report": {
+            "description": "Report kind.",
+            "enum": [
+              "project",
+              "addresses",
+              "dependencies",
+              "m_codes",
+              "changes",
+              "validation"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "report"
+        ],
+        "type": "object"
+      },
+      "stage": 9,
+      "status": "ready",
+      "timeout_ms": 120000
+    },
+    {
+      "description": "Search symbols, comments, subprogram names, and instruction mnemonics in the project text (regex-optional), returning bounded matches with subprogram and network context.",
+      "name": "search_text",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Maximum matches, 1-200.",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path to the FANUC artefact: a .000 PMC memory image, a .LAD LADDER-III project, or a mnemonic export (.mne/.txt starting with %@A). Relative paths resolve against the Harness process directory, so prefer absolute paths.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Text or regular expression to find.",
+            "type": "string"
+          },
+          "regex": {
+            "description": "Interpret query as a regular expression.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "query"
+        ],
+        "type": "object"
+      },
+      "stage": 5,
+      "status": "ready",
+      "timeout_ms": 120000
+    }
+  ]
+}

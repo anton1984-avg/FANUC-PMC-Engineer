@@ -1,0 +1,48 @@
+%@A
+;
+%@0
+2 BINARY
+3 NO
+4 31i-A PMC(EXT)
+11 USE
+%
+%@1
+01 TEST DATA MACHINE WORKS
+02 TEST DATA LATHE MODEL
+03 PMC1
+06 TESTDATA-001
+07 01/01/2020
+%
+%@2-C2
+R0100.0 #001#1
+$1 'TEST DATA BIT R100.0'
+X0019.5 #002#1
+$1 'TEST DATA DOOR OPEN SENSOR'
+Y0016.0 #003#1
+$1 'TEST DATA DOOR OPEN COIL'
+%
+%@3
+N00001: RD         R9091.1 ;(1       )   "BIT ALWAYS ON"
+        SUB        65      ; CALL
+                   P100    ;(TESTSUB ) "TEST DATA SUBPROGRAM"
+N00002: SUB        71      ; SP
+                   P100    ;(TESTSUB ) "TEST DATA SUBPROGRAM"
+N00003: RD         X19.5   ;(APN_OPEN)   "TEST DATA DOOR OPEN"
+        WRT        R5310.4 ;(APN_OPEN)   "TEST DATA DOOR OPEN"
+N00004: RD         R5310.4 ;(APN_OPEN)   "TEST DATA DOOR OPEN"
+        WRT        Y16.0   ;(APN_OPEN)   "TEST DATA DOOR OPEN COIL"
+N00005: RD         R9091.1 ;(1       )   "BIT ALWAYS ON"
+        SUB        24      ; TMRB
+                   340
+                   5000
+        WRT        E86.1   ;(TMB340  )
+N00006: SUB        72      ; SPE
+%
+%@4
+A038.3 2019
+%
+%@5
+CH01: X019 2  0  1 /16
+      Y016 1  0  1 /2
+%
+%@E

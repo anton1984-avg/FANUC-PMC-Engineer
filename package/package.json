@@ -1,0 +1,25 @@
+{
+  "name": "@local/fanuc-pmc-engineer",
+  "version": "0.3.2",
+  "private": true,
+  "type": "module",
+  "description": "FANUC PMC ENGINEER: local engineering tools for FANUC PMC / LADDER-III projects.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "tools.json",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

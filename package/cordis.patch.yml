@@ -1,0 +1,13 @@
+# FANUC PMC ENGINEER bundle: inserts one Host plugin row.
+# Configuration is read by index.js (no Config schema is exported, so unknown
+# keys are passed through to the bridge).
+- insert:
+    - id: fanuc-pmc-engineer
+      name: '@local/fanuc-pmc-engineer'
+      config:
+        # Empty values mean "auto-detect": the bridge looks for ../engine next to
+        # the package, then honours FANUC_ENGINE_ROOT.
+        engineRoot: ''
+        pythonCommand: python
+        homeDir: ''
+        ladder3Exe: ''

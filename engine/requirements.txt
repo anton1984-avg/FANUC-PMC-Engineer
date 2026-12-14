@@ -1,0 +1,5 @@
+# FANUC PMC ENGINEER runtime dependencies.
+#
+# Intentionally empty: the engine uses only the Python standard library so it can
+# run on an industrial PC next to FANUC LADDER-III without network access or a
+# package manager. See requirements-dev.txt for optional development tools.

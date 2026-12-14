@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "FANUC PMC Engineer",
+    "description": "Engineering tools for FANUC PMC ladder projects: opens .000 memory images, .LAD projects and mnemonic exports, reports the declared PMC type and ladder structure, and exposes address/M-code research, change planning, validation, real LADDER-III compilation and reports. Project files are read and written only through the local Python engine; writes go to a working copy and require an explicit mode switch. Needs FANUC LADDER-III for compile/import/export and Python 3.10+."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "note": "Verified field layouts only. A password basis is not shipped: calibration (57 compiles) is required per PMC type and is supplied by the user as a local basis JSON.",
+  "layouts": {
+    "0i Mate-D PMC/L": {
+      "pmc_type": "0i Mate-D PMC/L",
+      "offsets": {"edit": 556, "view": 588},
+      "tail": 620,
+      "no_password_block": "47960aa0269b008672f16dc741e17bfd3860202b40180f00201210380f181818",
+      "no_password_tail": "6f120be1",
+      "basis_file": "",
+      "source": "verified field layout; basis calibration is not included"
+    },
+    "0i-D PMC": {
+      "pmc_type": "0i-D PMC",
+      "offsets": {"edit": 556, "view": 588},
+      "tail": 620,
+      "no_password_block": "47960aa0269b008672f16dc741e17bfd3860202b40180f00201210380f181818",
+      "basis_file": "",
+      "unlock_verified": false,
+      "source": "same field layout as 0i Mate-D; byte-level unlock not verified for this type"
+    },
+    "0i-D PMC/L": {
+      "pmc_type": "0i-D PMC/L",
+      "offsets": {"edit": 556, "view": 588},
+      "tail": 620,
+      "no_password_block": "47960aa0269b008672f16dc741e17bfd3860202b40180f00201210380f181818",
+      "basis_file": "",
+      "unlock_verified": false,
+      "source": "same field layout as 0i Mate-D; byte-level unlock not verified for this type"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# FANUC project data and generated artefacts — never commit
+data/
+out/
+*.000
+*.001
+*.002
+*.003
+*.004
+*.LAD
+*.lad
+*.mne
+*.MNE
+
+# synthetic test fixture is part of the repository
+!engine/tests/fixtures/*.mne
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local engine state / secrets
+*.log
+.env
+.env.*
+config.local.json

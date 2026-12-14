@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="FANUC PMC Engineer">
+  <g fill="none" stroke="#2F5D76" stroke-width="2.4" stroke-linecap="round">
+    <path d="M10 6.5 V29.5"/>
+    <path d="M26 6.5 V29.5"/>
+    <path d="M10 11 H26"/>
+    <path d="M10 25 H26"/>
+  </g>
+  <path d="M10 18 H26" fill="none" stroke="#4E8FA6" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="10" cy="18" r="2.4" fill="#2F5D76"/>
+  <circle cx="26" cy="18" r="3.2" fill="none" stroke="#E0A32E" stroke-width="2.2"/>
+</svg>
