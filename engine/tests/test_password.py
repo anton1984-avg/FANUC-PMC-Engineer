@@ -11,9 +11,20 @@ ensure_import_path()
 
 from fanuc_engine.core.errors import EngineError  # noqa: E402
 from fanuc_engine.password import NO_PW_BLOCK, decode_password, encode_password, inspect_password, unlock_image  # noqa: E402
+from fanuc_engine.password.codec import decode_edit_differential, encode_edit_differential  # noqa: E402
 from fanuc_engine.password.update import _symbols_csv, build_compile_command  # noqa: E402
 from fanuc_engine.ladder_parser import parse_mnemonic  # noqa: E402
 from fanuc_engine.tools.handlers import dispatch  # noqa: E402
+
+
+class DifferentialXorTest(unittest.TestCase):
+    def test_round_trip(self) -> None:
+        for password in ("12345678", "24681012", "abcd1234", "x"):
+            block = encode_edit_differential(password)
+            self.assertEqual(decode_edit_differential(block), password)
+
+    def test_non_printable_block_is_rejected(self) -> None:
+        self.assertIsNone(decode_edit_differential(bytes(range(16))))
 
 
 def make_basis(seed: int = 7) -> dict[str, object]:
@@ -246,6 +257,19 @@ class PasswordUnlockTest(TempHome):
                 self.context(),
             )
 
+
+
+class ZeroFEditLayoutTest(TempHome):
+    def test_0i_f_edit_slot_decodes_via_differential_xor(self) -> None:
+        image = self.work / "zerof.000"
+        data = bytearray(393344)
+        data[:8] = b"FANUCROM"
+        data[0x22C : 0x22C + 16] = encode_edit_differential("12345678")
+        data[0x24C : 0x24C + 32] = NO_PW_BLOCK
+        image.write_bytes(bytes(data))
+        result = inspect_password(image, pmc_type="0i-F PMC(MEM-B,EXI)")
+        self.assertEqual(result["decoded"], {"edit": "12345678"})
+        self.assertEqual(result["slots"][0]["method"], "differential_xor")
 
 
 class SymbolCsvTest(TempHome):

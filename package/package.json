@@ -1,6 +1,6 @@
 {
   "name": "@local/fanuc-pmc-engineer",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "private": true,
   "type": "module",
   "description": "FANUC PMC ENGINEER: local engineering tools for FANUC PMC / LADDER-III projects.",

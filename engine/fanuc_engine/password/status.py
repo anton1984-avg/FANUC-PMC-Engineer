@@ -8,7 +8,7 @@ from typing import Any
 
 from ..core.errors import INVALID_ARGS, PROJECT_NOT_FOUND, EngineError
 from ..core.fsutil import human_size, sha256_file
-from .codec import NO_PW_BLOCK, BasisError, decode_password, load_basis
+from .codec import NO_PW_BLOCK, BasisError, decode_edit_differential, decode_password, load_basis
 from .safety import IMAGE_SUFFIXES
 
 LAYOUTS_FILE = Path(__file__).with_name("layouts.json")
@@ -152,6 +152,18 @@ def inspect_password(
                 else:
                     slot["state"] = "decoded"
                     slot["password"] = password
+                    slot["method"] = "gf2_basis"
+                    result["decoded"][key] = password
+            elif key == "edit" and offset == 0x22C:
+                # Verified differential-XOR fallback for the 0i-family edit slot.
+                password = decode_edit_differential(block[:16])
+                if password is None:
+                    slot["state"] = "set_unreadable"
+                    any_unreadable = True
+                else:
+                    slot["state"] = "decoded"
+                    slot["password"] = password
+                    slot["method"] = "differential_xor"
                     result["decoded"][key] = password
             else:
                 slot["state"] = "set_unreadable"

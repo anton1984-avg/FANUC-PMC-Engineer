@@ -21,6 +21,17 @@ one-time calibration (57 compiles: base for `00000000`, then one variant per
 input bit). Supply it with `basis_path`; without it the tool reports the slot as
 set but unreadable rather than inventing a value.
 
+Exception: the **view+edit slot** (`0x22C`) of the 0i family is also read with
+a self-contained differential-XOR decoder, so it works without a basis:
+
+```
+plain[i] = mask[i] ^ block[i] ^ (i > 0 ? block[i-1] : 0)
+mask     = 8c 82 9c aa 86 a0 9a 86  (repeated twice, 16 bytes)
+```
+
+The result is reported as `method: differential_xor`. The view slot still
+requires the GF(2) basis.
+
 Basis JSON convention:
 
 ```json

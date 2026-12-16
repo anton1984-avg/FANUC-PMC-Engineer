@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.3 — 2026-12-16
+
+- Added a self-contained differential-XOR decoder for the "view+edit" slot
+  (`0x22C`) of the 0i family:
+  `plain[i] = mask[i] ^ block[i] ^ (i>0 ? block[i-1] : 0)` with the fixed
+  16-byte mask recovered from Viktor's open-source "Corrector" tool. It decodes
+  the edit slot without a calibrated basis and is used as a fallback when no
+  basis is supplied; the GF(2) basis remains the primary method and still
+  covers the view slot.
+- `password_status` reports the decode method per slot
+  (`gf2_basis` / `differential_xor`).
+- Registered field layouts for `0i-F PMC`, `0i-F PMC(MEM-B,EXI)` and
+  `0i-F PMC/L` (same `0x22C`/`0x24C` field layout); the edit slot is read with
+  the differential-XOR fallback, the view slot still needs a basis.
+
 ## 0.3.2 — 2026-12-14
 
 - `password_update` builds a fresh project from the baseline

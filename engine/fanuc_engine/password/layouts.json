@@ -28,6 +28,33 @@
       "basis_file": "",
       "unlock_verified": false,
       "source": "same field layout as 0i Mate-D; byte-level unlock not verified for this type"
+    },
+    "0i-F PMC": {
+      "pmc_type": "0i-F PMC",
+      "offsets": {"edit": 556, "view": 588},
+      "tail": 620,
+      "no_password_block": "47960aa0269b008672f16dc741e17bfd3860202b40180f00201210380f181818",
+      "basis_file": "",
+      "unlock_verified": false,
+      "source": "0x22C/0x24C field layout; edit slot decoded by differential-xor, view basis not calibrated"
+    },
+    "0i-F PMC(MEM-B,EXI)": {
+      "pmc_type": "0i-F PMC(MEM-B,EXI)",
+      "offsets": {"edit": 556, "view": 588},
+      "tail": 620,
+      "no_password_block": "47960aa0269b008672f16dc741e17bfd3860202b40180f00201210380f181818",
+      "basis_file": "",
+      "unlock_verified": false,
+      "source": "0x22C/0x24C field layout; edit slot decoded by differential-xor, view basis not calibrated"
+    },
+    "0i-F PMC/L": {
+      "pmc_type": "0i-F PMC/L",
+      "offsets": {"edit": 556, "view": 588},
+      "tail": 620,
+      "no_password_block": "47960aa0269b008672f16dc741e17bfd3860202b40180f00201210380f181818",
+      "basis_file": "",
+      "unlock_verified": false,
+      "source": "0x22C/0x24C field layout; edit slot decoded by differential-xor, view basis not calibrated"
     }
   }
 }

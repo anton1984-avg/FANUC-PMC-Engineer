@@ -29,6 +29,49 @@ NO_PW_BLOCK = bytes.fromhex(
     "3860202b40180f00201210380f181818"
 )
 
+# Differential-XOR mask for the "view+edit" (0x22C) slot of the 0i family.
+# Independent, self-contained decoder recovered from Viktor's open-source
+# "Corrector" tool and cross-checked on the reference images. It is not a
+# password and not the 56-vector GF(2) basis used elsewhere.
+DIFF_XOR_MASK = bytes.fromhex("8c829caa86a09a868c829caa86a09a86")
+
+
+def decode_edit_differential(block: bytes) -> str | None:
+    """Decode the 16-byte edit slot with the verified differential-XOR mask.
+
+    ``plain[i] = mask[i] XOR block[i] XOR (i > 0 ? block[i-1] : 0)``.
+    Returns the 1..8 character password, or None when the result is not
+    printable ASCII (the block belongs to another layout/type).
+    """
+    if len(block) != BLOCK_BYTES:
+        return None
+    output = bytearray(BLOCK_BYTES)
+    previous = 0
+    for index in range(BLOCK_BYTES):
+        current = block[index]
+        output[index] = DIFF_XOR_MASK[index] ^ current ^ previous
+        previous = current
+    text = bytes(output).decode("ascii", errors="replace")
+    stripped = text.rstrip(" \x00")
+    if not stripped or not all(ch in "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ" for ch in stripped):
+        return None
+    if len(stripped) > CHARS:
+        return None
+    return stripped.lower()
+
+
+def encode_edit_differential(password: str) -> bytes:
+    """Inverse of :func:`decode_edit_differential` (used for tests/calibration)."""
+    text = password.ljust(BLOCK_BYTES, " ")
+    output = bytearray(BLOCK_BYTES)
+    previous = 0
+    for index in range(BLOCK_BYTES):
+        plain = ord(text[index])
+        current = DIFF_XOR_MASK[index] ^ plain ^ previous
+        output[index] = current
+        previous = current
+    return bytes(output)
+
 
 class BasisError(ValueError):
     pass
