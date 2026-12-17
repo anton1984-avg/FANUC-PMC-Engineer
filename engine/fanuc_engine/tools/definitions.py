@@ -366,6 +366,30 @@ TOOL_SPECS: list[ToolSpec] = [
         timeout_ms=600_000,
     ),
     ToolSpec(
+        name="pmc_reference",
+        description=(
+            "Read-only FANUC PMC ladder reference from the embedded knowledge base (commands, "
+            "addresses, functional instructions, signals, parameters). Query by `sub` (SUB number -> "
+            "instruction name), `address` + `pmc_type` (range check), `pmc_type` (address ranges), "
+            "or `topic` (basic/functions/addresses/signals/system_relay/pmc_params/mstb_params). "
+            "Sourced from the FANUC PMC programming/parameter manuals; changes nothing."
+        ),
+        parameters=_obj(
+            {
+                "sub": _int("SUB number of a functional instruction to look up."),
+                "address": _str("PMC address to check against a PMC type range, e.g. 'R1500.0'."),
+                "pmc_type": _str("PMC type for address-range lookup, e.g. '0i-F PMC/L' or '0i-D PMC'."),
+                "topic": _enum(
+                    "Reference section.",
+                    ["basic", "functions", "addresses", "signals", "system_relay", "pmc_params", "mstb_params"],
+                ),
+            },
+            [],
+        ),
+        stage=8,
+        status=PLANNED,
+    ),
+    ToolSpec(
         name="record_verification",
         description=(
             "Persist an engineering fact that a text export cannot prove: a confirmed physical I/O point, "
@@ -588,6 +612,7 @@ _IMPLEMENTED = {
     "validate_project",
     "compare_projects",
     "export_report",
+    "pmc_reference",
 }
 
 TOOL_SPECS = [

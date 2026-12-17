@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .. import knowledge
 from ..address_analyzer.addresses import parse_address
 from ..address_analyzer.index import AddressIndex
 from ..dependency_graph import DependencyGraph
@@ -398,6 +399,18 @@ def run_preflight(
                     address=address.text,
                     symbol=symbol[0],
                     comment=symbol[1],
+                )
+        # PMC-type address-range awareness (from the embedded FANUC reference).
+        pmc_type = program.params.get("4")
+        if pmc_type:
+            in_range, reason = knowledge.address_in_range(pmc_type, address.text)
+            if not in_range:
+                add(
+                    WARNING,
+                    "address_out_of_range",
+                    f"{reason} for the declared PMC type {pmc_type!r}",
+                    address=address.text,
+                    pmc_type=pmc_type,
                 )
 
     # -- 4.4 coil conflicts + 4.5 FIN independent checks --------------------

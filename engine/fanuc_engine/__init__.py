@@ -12,4 +12,4 @@ read-only fact is derived by ``fanuc``/``ladder_parser`` modules.
 from __future__ import annotations
 
 ENGINE_NAME = "fanuc-pmc-engineer"
-__version__ = "0.3.3"
+__version__ = "0.4.0"

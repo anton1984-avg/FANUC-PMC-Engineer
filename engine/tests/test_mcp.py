@@ -48,7 +48,7 @@ class McpServerTest(TempHome):
         self.assertIn("engine_health", names)
         self.assertIn("find_free_addresses", names)
         self.assertIn("analyze_m_codes", names)
-        self.assertEqual(len(tools), 25)
+        self.assertEqual(len(tools), 26)
         for tool in tools:
             self.assertEqual(tool["inputSchema"]["type"], "object")
             self.assertTrue(tool["description"])

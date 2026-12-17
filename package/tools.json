@@ -1,6 +1,6 @@
 {
   "engine": "fanuc-pmc-engineer",
-  "engine_version": "0.3.3",
+  "engine_version": "0.4.0",
   "schema": 1,
   "tools": [
     {
@@ -551,6 +551,44 @@
       "stage": 8,
       "status": "ready",
       "timeout_ms": 600000
+    },
+    {
+      "description": "Read-only FANUC PMC ladder reference from the embedded knowledge base (commands, addresses, functional instructions, signals, parameters). Query by `sub` (SUB number -> instruction name), `address` + `pmc_type` (range check), `pmc_type` (address ranges), or `topic` (basic/functions/addresses/signals/system_relay/pmc_params/mstb_params). Sourced from the FANUC PMC programming/parameter manuals; changes nothing.",
+      "name": "pmc_reference",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "PMC address to check against a PMC type range, e.g. 'R1500.0'.",
+            "type": "string"
+          },
+          "pmc_type": {
+            "description": "PMC type for address-range lookup, e.g. '0i-F PMC/L' or '0i-D PMC'.",
+            "type": "string"
+          },
+          "sub": {
+            "description": "SUB number of a functional instruction to look up.",
+            "type": "integer"
+          },
+          "topic": {
+            "description": "Reference section.",
+            "enum": [
+              "basic",
+              "functions",
+              "addresses",
+              "signals",
+              "system_relay",
+              "pmc_params",
+              "mstb_params"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "stage": 8,
+      "status": "ready",
+      "timeout_ms": 120000
     },
     {
       "description": "Persist an engineering fact that a text export cannot prove: a confirmed physical I/O point, an M code observed on the machine, or a measured timing. Preflight consumes these facts instead of blanket overrides. `evidence` must say how it was confirmed.",

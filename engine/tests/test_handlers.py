@@ -70,7 +70,7 @@ class HealthTest(TempHome):
         self.assertIn("project_info", ready)
         self.assertIn("detect_controller", ready)
         self.assertIn("list_networks", ready)
-        self.assertEqual(result.data["catalog"]["ready_count"], 25)
+        self.assertEqual(result.data["catalog"]["ready_count"], 26)
         self.assertEqual(result.data["catalog"]["planned_count"], 0)
         self.assertEqual(result.data["home"]["path"], str(self.home))
 

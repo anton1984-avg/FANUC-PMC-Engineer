@@ -1,6 +1,6 @@
 # Установка FANUC PMC ENGINEER
 
-Версия плагина: **0.3.3**. Это локальный bundle DeepSeek Harness (DSH) с
+Версия плагина: **0.4.0**. Это локальный bundle DeepSeek Harness (DSH) с
 Python-движком; внешних Python-пакетов и npm-зависимостей нет.
 
 ## Что понадобится

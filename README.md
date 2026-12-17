@@ -29,7 +29,7 @@
   **не входят**.
 - **Отчёты** в Markdown/JSON и MCP-совместимый сервер.
 
-Всего 25 инструментов; полный список — в `package/tools.json` и
+Всего 26 инструментов; полный список — в `package/tools.json` и
 `engine/fanuc_engine/tools/definitions.py`.
 
 ## Требования
@@ -89,6 +89,9 @@ CHANGELOG.md история версий
 
 - [INSTALL.md](INSTALL.md) — установка и первый запуск.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — как устроен движок.
+- [docs/FANUC_PARAMETER_KNOWLEDGE.md](docs/FANUC_PARAMETER_KNOWLEDGE.md) — параметры 0i-F/0i-D, важные для работы с ладдером.
+- [docs/FANUC_LADDER_REFERENCE.md](docs/FANUC_LADDER_REFERENCE.md) — справочник по ладдеру 0i-F: команды, PMC-адреса, функции SUB, макросы/окно ЧПУ.
+- [docs/FANUC_LADDER_REFERENCE_0iD_LEGACY.md](docs/FANUC_LADDER_REFERENCE_0iD_LEGACY.md) — отличия 0i-D и legacy PMC (PA1/SA1/SB7/NB), примечание по LADDER-III.
 - [docs/PASSWORD.md](docs/PASSWORD.md) — пароль: раскладки, базис, инструменты.
 
 ## Лицензия

@@ -45,6 +45,7 @@ class CatalogFileTest(unittest.TestCase):
                 "password_status",
                 "password_update",
                 "password_unlock",
+                "pmc_reference",
                 "preflight_change",
                 "propose_change",
                 "apply_change",

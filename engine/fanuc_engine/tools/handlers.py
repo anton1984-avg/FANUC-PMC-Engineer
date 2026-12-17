@@ -393,11 +393,13 @@ from .ladder_tools import HANDLERS as _LADDER_HANDLERS  # noqa: E402
 from .engineering_tools import HANDLERS as _ENGINEERING_HANDLERS  # noqa: E402
 from .change_tools import HANDLERS as _CHANGE_HANDLERS  # noqa: E402
 from .password_tools import HANDLERS as _PASSWORD_HANDLERS  # noqa: E402
+from .ref_tools import HANDLERS as _REF_HANDLERS  # noqa: E402
 
 HANDLERS.update(_LADDER_HANDLERS)
 HANDLERS.update(_ENGINEERING_HANDLERS)
 HANDLERS.update(_CHANGE_HANDLERS)
 HANDLERS.update(_PASSWORD_HANDLERS)
+HANDLERS.update(_REF_HANDLERS)
 
 
 def dispatch(tool: str, args: dict[str, Any], ctx: CallContext) -> ToolResult:

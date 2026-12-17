@@ -84,9 +84,9 @@ class CliTest(TempHome):
         self.assertEqual(code, 0)
         self.assertTrue(payload["ok"])
         catalog = json.loads(out.read_text(encoding="utf-8"))
-        self.assertEqual(len(catalog["tools"]), 25)
+        self.assertEqual(len(catalog["tools"]), 26)
         ready = [tool for tool in catalog["tools"] if tool["status"] == "ready"]
-        self.assertEqual(len(ready), 25)
+        self.assertEqual(len(ready), 26)
         for tool in catalog["tools"]:
             self.assertEqual(tool["parameters"]["type"], "object")
             self.assertIn("description", tool)

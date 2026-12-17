@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — 2026-12-17
+
+Knowledge release: embeds the FANUC PMC ladder facts gathered from the
+parameter/PMC-programming manuals (B-64513EN, B-64393EN, B-61863, B-64610EN).
+
+- New read-only tool `pmc_reference`: basic instructions, `SUB` functional
+  instruction catalog, PMC address ranges by type, fixed X signals, system
+  relays, PMC parameters, M/S/T/B interface parameters.
+- New engine module `fanuc_engine/knowledge.py` (pure data + lookups).
+- `preflight_change` warns `address_out_of_range` when a design address is
+  outside the declared PMC type's range.
+
 ## 0.3.3 — 2026-12-16
 
 - Added a self-contained differential-XOR decoder for the "view+edit" slot
